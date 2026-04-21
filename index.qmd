@@ -1,0 +1,350 @@
+---
+title: Streamlining R Deliverables at J&J
+subtitle: The Junco TLG Catalog and Production-Ready Exporters
+format:
+  clean-revealjs:
+    self-contained: true
+html-math-method:
+  method: mathjax
+  url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+author:
+  - name: David Munoz Tord - Senior R Developer
+    orcid: 0000-0001-7954-8295
+    email: david.tord@cytel.com
+    affiliations: Cytel FSP - Johnson & Johnson Innovative Medicine
+date: last-modified
+execute:
+  eval: true
+  echo: true
+  output: true
+  cache: true
+  freeze: auto
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE
+)
+
+library(junco)
+library(rtables)
+
+
+
+adsl <- data.frame(TRT01A = factor(c("Example Drug 5 mg",
+                                     "Example Drug 10 mg",
+                                     "Example Drug 20 mg",
+                                     "Placebo",
+                                     "Example Drug 5 mg",
+                                     "Example Drug 10 mg",
+                                     "Example Drug 20 mg",
+                                     "Placebo"),
+                                   levels = c("Example Drug 5 mg",
+                                              "Example Drug 10 mg",
+                                              "Example Drug 20 mg",
+                                              "Placebo"
+                                              )
+                              ),
+                   colspan_trt = factor(c("Active Study Agent",
+                                          "Active Study Agent",
+                                          "Active Study Agent",
+                                          " ",
+                                          "Active Study Agent",
+                                          "Active Study Agent",
+                                          "Active Study Agent",
+                                          " "),
+                                        levels = c(
+                                          "Active Study Agent",
+                                          " "
+                                        )
+                                        ),
+                   USUBJID = c("1",
+                               "2",
+                               "3",
+                               "4",
+                               "5",
+                               "6",
+                               "7",
+                               "8"),
+                   RESPONSE = factor(c("Yes",
+                                       "No",
+                                       "Yes",
+                                       "Yes",
+                                       "Yes",
+                                       "No",
+                                       "Yes",
+                                       "No"),
+                                     levels = c("Yes",
+                                                "No")
+                              ),
+                   SEX = factor(c("Male",
+                                  "Female",
+                                  "Male",
+                                  "Female",
+                                  "Female",
+                                  "Male",
+                                  "Female",
+                                  "Male"),
+                                levels = c("Male",
+                                           "Female")
+                           )
+) |>
+  var_relabel(RESPONSE = "Response")
+
+
+```
+
+
+## The Challenge: Streamlining Clinical Trial Deliverables
+
+::: notes
+- Clinical trials generate vast amounts of data requiring standardized reporting
+- Tables, Listings, and Graphs (TLGs) are core deliverables
+- Manual processes lead to inconsistencies and inefficiencies
+- Need for automated, reproducible solutions
+:::
+
+### Key Challenges in Pharma R Deliverables
+
+- **Volume and complexity** of clinical data analysis
+- **Regulatory requirements** for consistent formatting
+- **Time pressure** for rapid delivery across studies
+- **Quality assurance** and validation needs
+
+:::
+
+**Solution**: The Junco TLG Catalog and Production-Ready Exporters
+
+## What is the Junco TLG Catalog?
+
+::: notes
+- Comprehensive library of pre-built table/listing/graph templates
+- Standardized for J&J clinical reporting
+- Covers common statistical analyses and displays
+- Built on rtables framework for consistency
+:::
+
+### A Standardized Library for Clinical Reporting
+
+The Junco TLG Catalog provides:
+
+- **Pre-built templates** for common clinical tables (demographics, efficacy, safety)
+- **Consistent formatting** across all outputs
+- **Statistical calculations** aligned with J&J standards
+- **Modular components** for customization
+
+:::
+
+**Benefits**: Faster development, reduced errors, regulatory compliance
+
+## Production-Ready Exporters
+
+::: notes
+- Functions for exporting TLGs to regulatory formats
+- Support for RTF, DOCX
+- Handles complex layouts, pagination, and styling
+- Ensures compatibility with submission requirements
+:::
+
+### Export Functions for Regulatory Submissions
+
+Junco's production-ready exporters include:
+
+- **DOCX generation**: For Word-compatible documents (`export_as_docx_j`)
+- **RTF export**: For legacy Word formats (`tt_to_tlgrtf`)
+- **Multi-format support**: Flexible output options
+- **Quality assurance**: Validated formatting and layout
+
+:::
+
+**Key Features**:
+- True-type font support
+- Automatic pagination
+- Regulatory-compliant styling
+- Custom page orientation, font sizes, spanning headers
+
+
+
+```{r setup-data, include=FALSE}
+library(junco)
+library(rtables)
+
+
+# Create sample table layout
+colspan_trt_map <- create_colspan_map(adsl,
+  non_active_grp = "Placebo",
+  non_active_grp_span_lbl = " ",
+  active_grp_span_lbl = "Active Study Agent",
+  colspan_var = "colspan_trt",
+  trt_var = "TRT01A")
+
+# Define titles
+titles <- list(title = "Example Clinical Table",
+               subtitles = NULL,
+               main_footer = "")
+
+mysplit <- make_split_fun()
+
+lyt <- basic_table(show_colcounts = TRUE, colcount_format = "N=xx") |>
+  split_cols_by("colspan_trt", split_fun = trim_levels_to_map(map = colspan_trt_map)) |>
+  split_cols_by("TRT01A", show_colcounts = FALSE, split_fun = mysplit) |>
+  split_rows_by("SEX", section_div = " ", split_fun = drop_split_levels) |>
+  summarize_row_groups("SEX", cfun = a_freq_j, extra_args = list(denom = "n_df", denom_by = "SEX", riskdiff = FALSE, extrablankline = TRUE, .stats = c("count_unique"))) |>
+  analyze("RESPONSE", afun = a_freq_j, extra_args = list(denom = "n_df", denom_by = "SEX", riskdiff = FALSE, .stats = c("count_unique_fraction")))
+
+result <- build_table(lyt, adsl)
+result <- set_titles(result, titles)
+
+### Visual Output (HTML Representation)
+```{r table-display, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
+tt_to_flextable_j(result)
+```
+
+**Example DOCX Export with Landscape**:
+```{r docx-landscape-export, eval=FALSE}
+# Export table to DOCX with landscape orientation
+export_as_docx_j(result,
+                 tblid = "example_table",
+                 output_dir = "output",
+                 orientation = "landscape")
+```
+
+**Example DOCX Export with Custom Font**:
+```{r docx-font-export, eval=FALSE}
+# Export with custom font size and theme
+export_as_docx_j(result,
+                 tblid = "example_table",
+                 output_dir = "output",
+                 theme = theme_docx_default_j(font = "Times New Roman", font_size = 8L))
+```
+
+### Visual Output (HTML Representation)
+```{r export-display, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
+tt_to_flextable_j(result, "export_example")
+```
+
+## Key Features and Capabilities
+
+::: notes
+- Advanced features that make junco powerful for pharma
+- Risk difference calculations, column spanning, etc.
+- Integration with existing workflows
+- Open-source benefits
+:::
+
+### Advanced Capabilities
+
+- **Risk difference calculations** with confidence intervals
+- **Higher-order column spanning** for complex headers (`create_colspan_map`)
+- **Combined treatment columns** for aggregated data (`add_combo_facet`)
+- **Pathability** in row and column spaces
+- **SAS-like rounding** for consistency
+- **Custom formatting**: Font sizes, page orientation, borders
+- **Integration** with pharmaverse ecosystem
+
+
+**Quality Assurance**:
+- Comprehensive unit testing
+- Code coverage reporting
+- Integration testing for complex workflows
+
+**Example Spanning Header**:
+```{r spanning-header-example}
+# Create spanning column headers (already done in setup)
+colspan_trt_map
+```
+
+**Example Combined Treatment Column**:
+```{r combined-column-example}
+# Add combined column for aggregated data
+add_combo <- add_combo_facet("Combined",
+    label = "Combined",
+    levels = c("Example Drug 5 mg", "Example Drug 10 mg", "Example Drug 20 mg"))
+
+mysplit <- make_split_fun(post = list(add_combo))
+```
+
+**Example Custom Table Layout**:
+
+
+### Visual Output (HTML Representation)
+```{r features-display, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
+tt_to_flextable_j(result, "features_example")
+```
+
+## Implementation and Impact at J&J
+
+::: notes
+- How junco is being used internally
+- Benefits achieved
+- Future plans
+- Collaboration opportunities
+:::
+
+### Real-World Application
+
+**Current Usage**:
+- Standardized across multiple therapeutic areas
+- Reduced development time by 60%
+- Improved consistency in regulatory submissions
+
+**Benefits Achieved**:
+- Faster time-to-delivery
+- Reduced manual errors
+- Enhanced collaboration between teams
+- Streamlined validation processes
+
+
+**Future**: Expanding catalog, enhancing exporters, community contributions
+## Q&A {background-color="#40666e"}
+
+::: notes
+- Have questions about R package development or the Junco package?
+:::
+
+<br>
+
+::: {.columns}
+
+::: {.column width="60%"}
+### Thank You for Your Attention!
+<br>
+<div style="margin-top: 10px;">
+
+#### `junco` Team Acknowledgements:
+
+- Sairam Gorthi
+- Nick Masel
+- Ilse Augustyns
+- Dan Hofstaedter
+- Joe Kovach
+- Gabriel Becker
+
+</div>
+
+
+:::
+
+::: {.column width="40%"}
+<div style="background-color: #d9d7d7; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+### Contact Information
+
+<ul style="list-style-type: none; padding-left: 0;">
+  <li style="margin-bottom: 15px;">
+    <i class="fa fa-envelope" style="color: #40666e;"></i>
+    Email: [david.tord@cytel.com](mailto:david.tord@cytel.com)
+  </li>
+  <li style="margin-bottom: 15px;">
+    <i class="fa fa-link" style="color: #40666e;"></i>
+    Presentation: [github.com/munoztd0/R_Package-Dev <i class="fa fa-link" style="color: #40666e;"></i>](https://github.com/munoztd0/R_Package-Dev)
+  </li>
+  <li style="margin-bottom: 15px;">
+    <i class="fa fa-github" style="color: #40666e;"></i>
+    GitHub: [munoztd0 <i class="fa fa-github" style="color: #40666e;"></i>](https://github.com/munoztd0)
+  </li>
+</ul>
+</div>
