@@ -98,6 +98,7 @@ adsl <- data.frame(TRT01A = factor(c("Example Drug 5 mg",
 
 ```
 
+# Standardized Clinical Catalog {background-color="#40666e"}
 
 ## The Challenge: Streamlining Clinical Trial Deliverables
 
@@ -115,9 +116,8 @@ adsl <- data.frame(TRT01A = factor(c("Example Drug 5 mg",
 - **Time pressure** for rapid delivery across studies
 - **Quality assurance** and validation needs
 
-:::
 
-**Solution**: The Junco TLG Catalog and Production-Ready Exporters
+**Solution**: The Junco TLG Catalog 
 
 ## What is the Junco TLG Catalog?
 
@@ -128,18 +128,35 @@ adsl <- data.frame(TRT01A = factor(c("Example Drug 5 mg",
 - Built on rtables framework for consistency
 :::
 
-### A Standardized Library for Clinical Reporting
+The Junco TLG Catalog provides a standardized library for clinical reporting with R:
 
-The Junco TLG Catalog provides:
-
-- **Pre-built templates** for common clinical tables (demographics, efficacy, safety)
+- **Pre-built templates** for common clinical tables (demographics, safety, adverse events, etc.)
 - **Consistent formatting** across all outputs
 - **Statistical calculations** aligned with J&J standards
 - **Modular components** for customization
 
-:::
-
 **Benefits**: Faster development, reduced errors, regulatory compliance
+
+
+## The Actual Catalog 
+
+External Link: https://johnsonandjohnson.github.io/TLG_Catalog 
+Internal Link: https://idarconnect.jnj.com/JJCS_CoreSafety 
+
+<iframe src="https://johnsonandjohnson.github.io/TLG_Catalog/" width="100%" height="500px" data-external="1"></iframe>
+
+
+
+# Exporters {background-color="#40666e"}
+
+## Key Challenges in Pharma R Outputs
+
+- **Regulatory compliance**: Meeting specific formatting and submission requirements
+- **Complex layouts**: Handling multi-level headers, spanning cells, and pagination
+- **Output formats**: Need for DOCX, RTF, and other formats
+- **Integration**: Seamless workflow from data analysis to final deliverable
+
+**Solution**: Junco's exporters for regulatory formats
 
 ## Production-Ready Exporters
 
@@ -152,14 +169,12 @@ The Junco TLG Catalog provides:
 
 ### Export Functions for Regulatory Submissions
 
-Junco's production-ready exporters include:
+Junco's exporters include:
 
 - **DOCX generation**: For Word-compatible documents (`export_as_docx_j`)
 - **RTF export**: For legacy Word formats (`tt_to_tlgrtf`)
-- **Multi-format support**: Flexible output options
 - **Quality assurance**: Validated formatting and layout
 
-:::
 
 **Key Features**:
 - True-type font support
@@ -169,7 +184,16 @@ Junco's production-ready exporters include:
 
 
 
-```{r setup-data, include=FALSE}
+
+## Code Examples
+
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+
+```{r setup-data, include=TRUE}
 library(junco)
 library(rtables)
 
@@ -198,11 +222,24 @@ lyt <- basic_table(show_colcounts = TRUE, colcount_format = "N=xx") |>
 
 result <- build_table(lyt, adsl)
 result <- set_titles(result, titles)
+```
+:::
 
-### Visual Output (HTML Representation)
+::: {.column width="40%"}
 ```{r table-display, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
 tt_to_flextable_j(result)
 ```
+:::
+::::
+
+
+## Exporting to DOCX and RTF
+
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
 
 **Example DOCX Export with Landscape**:
 ```{r docx-landscape-export, eval=FALSE}
@@ -222,10 +259,16 @@ export_as_docx_j(result,
                  theme = theme_docx_default_j(font = "Times New Roman", font_size = 8L))
 ```
 
-### Visual Output (HTML Representation)
+```
+:::
+
+::: {.column width="40%"}
 ```{r export-display, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
 tt_to_flextable_j(result, "export_example")
 ```
+:::
+::::
+
 
 ## Key Features and Capabilities
 
@@ -299,16 +342,62 @@ tt_to_flextable_j(result, "features_example")
 - Streamlined validation processes
 
 
-**Future**: Expanding catalog, enhancing exporters, community contributions
+**Future**: Expanding catalog, enhancing exporters, community feedback
+
+## Summary
+
+### Key Takeaways
+
+::::::: notes
+- Key Takeaways are that R packages provide a **structured framework** for organizing code and
+- They **improve reproducibility** and **reduce human errors**
+- They also facilitate **Documentation and testing**
+- Finally they can **streamline workflows** in pharmaceutical research and improve efficiency
+:::::::
+
+<br>
+
+- R packages provide a **structured framework** for organizing code
+- They **improve reproducibility** and **reduce errors**
+- **Documentation and testing** are essential components
+- Packages can **streamline workflows** in pharmaceutical research
+- The investment in package development **pays off** through reuse and reliability
+
+
+## Resources
+
+<br>
+
+::: notes
+- Here are provided some key learning resources
+:::
+
+:::: {.columns}
+
+::: {.column width="30%"}
+
+<div style="text-align: center;">
+  <img src="https://raw.githubusercontent.com/johnsonandjohnson/junco/dev/man/figures/logo.png" alt="Junco Logo" width="200"/>
+</div>
+:::
+::: {.column width="70%"}
+
+- [junco](https://johnsonandjohnson.github.io/junco/)
+- [rtables](https://insightsengineering.github.io/rtables/main/index.html)
+- [Advanced rtables](https://insightsengineering.github.io/rtables/main/articles/guided_intermediate_translating_shells.html)
+- [Tickets](http://reddesk.jnj.com/) for J&J-specific development
+:::
+
+::::
 ## Q&A {background-color="#40666e"}
 
 ::: notes
-- Have questions about R package development or the Junco package?
+- Feel free to reach out using the contact information provided.
 :::
 
 <br>
 
-::: {.columns}
+:::: {.columns}
 
 ::: {.column width="60%"}
 ### Thank You for Your Attention!
@@ -320,7 +409,7 @@ tt_to_flextable_j(result, "features_example")
 - Sairam Gorthi
 - Nick Masel
 - Ilse Augustyns
-- Dan Hofstaedter
+- Ezequiel Anokian
 - Joe Kovach
 - Gabriel Becker
 
@@ -336,11 +425,11 @@ tt_to_flextable_j(result, "features_example")
 <ul style="list-style-type: none; padding-left: 0;">
   <li style="margin-bottom: 15px;">
     <i class="fa fa-envelope" style="color: #40666e;"></i>
-    Email: [david.tord@cytel.com](mailto:david.tord@cytel.com)
+    [david.tord@cytel.com](mailto:david.tord@cytel.com)
   </li>
   <li style="margin-bottom: 15px;">
     <i class="fa fa-link" style="color: #40666e;"></i>
-    Presentation: [github.com/munoztd0/R_Package-Dev <i class="fa fa-link" style="color: #40666e;"></i>](https://github.com/munoztd0/R_Package-Dev)
+    Presentation: [here <i class="fa fa-link" style="color: #40666e;"></i>](https://github.com/munoztd0/R_Package-Dev)
   </li>
   <li style="margin-bottom: 15px;">
     <i class="fa fa-github" style="color: #40666e;"></i>
@@ -348,3 +437,6 @@ tt_to_flextable_j(result, "features_example")
   </li>
 </ul>
 </div>
+:::
+
+::::
