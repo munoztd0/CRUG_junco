@@ -2,3 +2,4 @@ formatters
 magrittr
 rtables
 junco
+dplyr

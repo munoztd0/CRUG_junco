@@ -30,6 +30,8 @@ knitr::opts_chunk$set(
   warning = FALSE
 )
 
+options(tidytlg.add_datetime = FALSE) # not to add datetime
+
 library(junco)
 library(rtables)
 
@@ -96,9 +98,12 @@ adsl <- data.frame(TRT01A = factor(c("Example Drug 5 mg",
   var_relabel(RESPONSE = "Response")
 
 
+
 ```
 
 # Standardized Clinical Catalog {background-color="#40666e"}
+
+<br>
 
 ## The Challenge: Streamlining Clinical Trial Deliverables
 
@@ -140,8 +145,9 @@ The Junco TLG Catalog provides a standardized library for clinical reporting wit
 
 ## The Actual Catalog 
 
-External Link: https://johnsonandjohnson.github.io/TLG_Catalog 
-Internal Link: https://idarconnect.jnj.com/JJCS_CoreSafety 
+**External Link**: [https://johnsonandjohnson.github.io/TLG_Catalog](https://johnsonandjohnson.github.io/TLG_Catalog)
+
+**Internal Link**: [https://idarconnect.jnj.com/JJCS_CoreSafety](https://idarconnect.jnj.com/JJCS_CoreSafety)
 
 <iframe src="https://johnsonandjohnson.github.io/TLG_Catalog/" width="100%" height="500px" data-external="1"></iframe>
 
@@ -149,12 +155,16 @@ Internal Link: https://idarconnect.jnj.com/JJCS_CoreSafety
 
 # Exporters {background-color="#40666e"}
 
+<br>
+
 ## Key Challenges in Pharma R Outputs
 
 - **Regulatory compliance**: Meeting specific formatting and submission requirements
 - **Complex layouts**: Handling multi-level headers, spanning cells, and pagination
 - **Output formats**: Need for DOCX, RTF, and other formats
-- **Integration**: Seamless workflow from data analysis to final deliverable
+- **Integration**: Seamless workflow from data analysis to final deliverable\
+
+<br>
 
 **Solution**: Junco's exporters for regulatory formats
 
@@ -167,11 +177,13 @@ Internal Link: https://idarconnect.jnj.com/JJCS_CoreSafety
 - Ensures compatibility with submission requirements
 :::
 
+<br>
+
 ### Export Functions for Regulatory Submissions
 
 Junco's exporters include:
 
-- **DOCX generation**: For Word-compatible documents (`export_as_docx_j`)
+- **DOCX generation**: For Word-compatible documents (`export_TLG_as_docx`)
 - **RTF export**: For legacy Word formats (`tt_to_tlgrtf`)
 - **Quality assurance**: Validated formatting and layout
 
@@ -188,6 +200,7 @@ Junco's exporters include:
 ## Code Examples
 
 
+
 :::: {.columns}
 
 ::: {.column width="60%"}
@@ -196,7 +209,7 @@ Junco's exporters include:
 ```{r setup-data, include=TRUE}
 library(junco)
 library(rtables)
-
+library(dplyr)
 
 # Create sample table layout
 colspan_trt_map <- create_colspan_map(adsl,
@@ -211,11 +224,10 @@ titles <- list(title = "Example Clinical Table",
                subtitles = NULL,
                main_footer = "")
 
-mysplit <- make_split_fun()
 
 lyt <- basic_table(show_colcounts = TRUE, colcount_format = "N=xx") |>
   split_cols_by("colspan_trt", split_fun = trim_levels_to_map(map = colspan_trt_map)) |>
-  split_cols_by("TRT01A", show_colcounts = FALSE, split_fun = mysplit) |>
+  split_cols_by("TRT01A", show_colcounts = FALSE) |>
   split_rows_by("SEX", section_div = " ", split_fun = drop_split_levels) |>
   summarize_row_groups("SEX", cfun = a_freq_j, extra_args = list(denom = "n_df", denom_by = "SEX", riskdiff = FALSE, extrablankline = TRUE, .stats = c("count_unique"))) |>
   analyze("RESPONSE", afun = a_freq_j, extra_args = list(denom = "n_df", denom_by = "SEX", riskdiff = FALSE, .stats = c("count_unique_fraction")))
@@ -226,15 +238,20 @@ result <- set_titles(result, titles)
 :::
 
 ::: {.column width="40%"}
+
+<br>
+
+### Adding a Spanning Column Header to a Table
+
+<br>
 ```{r table-display, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
-tt_to_flextable_j(result)
+tt_to_flextable_j(result, tblid = "example_table")
 ```
 :::
 ::::
 
 
 ## Exporting to DOCX and RTF
-
 
 :::: {.columns}
 
@@ -244,30 +261,119 @@ tt_to_flextable_j(result)
 **Example DOCX Export with Landscape**:
 ```{r docx-landscape-export, eval=FALSE}
 # Export table to DOCX with landscape orientation
-export_as_docx_j(result,
+export_TLG_as_docx(result,
                  tblid = "example_table",
                  output_dir = "output",
                  orientation = "landscape")
 ```
 
-**Example DOCX Export with Custom Font**:
-```{r docx-font-export, eval=FALSE}
-# Export with custom font size and theme
-export_as_docx_j(result,
-                 tblid = "example_table",
-                 output_dir = "output",
-                 theme = theme_docx_default_j(font = "Times New Roman", font_size = 8L))
-```
+**Example RTF Export with Landscape**:
+```{r rtf-landscape-export, eval=FALSE}
 
+tt_to_tlgrtf(result,
+                tblid = "example_table",
+                output_dir = "output",
+                orientation = "landscape")
 ```
+ 
+
 :::
 
 ::: {.column width="40%"}
+
+<br>
+
+### Example Output with Landscape:
+
+<br>
+
 ```{r export-display, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
-tt_to_flextable_j(result, "export_example")
+tt_to_flextable_j(result, tblid = "example_table",
+                 orientation = "landscape")
 ```
+
+
 :::
 ::::
+
+
+
+
+
+## Markup Customization
+
+
+Customization of the markup for a .docx file is as follows:
+
+```{r docx-markup, eval=TRUE}
+custom_markup <- junco:::dps_markup_df_docx %>%
+  dplyr::add_row(keyword = "custom_symbol",
+            replace_by = "flextable::as_strike")
+            
+adsl_superscript <- data.frame(TRT01A = c("Example Drug~[super a] 5 mg",
+                              "Example Drug~[super b] 10 mg",
+                              "Example Drug~[custom_symbol X] 20 mg",
+                              "Placebo"),
+                              SUBJECT = c("1","2","3","4"),
+                              HEIGHT = c(70, 74, 60, 64)
+)
+
+
+lyt <- basic_table(
+  show_colcounts = FALSE,
+  colcount_format = "N=xx"
+) |>
+  split_cols_by("TRT01A",show_colcounts = FALSE
+  ) |>
+  analyze("HEIGHT", afun = list_wrap_x(summary), format = "xx.xx")
+
+result <- build_table(lyt, adsl_superscript)
+
+export_TLG_as_docx(result,
+             file = "superscript_table",
+             orientation = "landscape",
+             markup_df_docx = custom_markup)
+
+```
+
+<br>
+
+## Output Customization with Markup
+
+<br>
+
+```{r docx-markup_eval, eval=TRUE}
+custom_markup
+
+```
+
+<br>
+
+```{r export-display-rtf, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
+tt_to_flextable_j(result, tblid = "superscript_table", orientation = "landscape",  markup_df = custom_markup)
+```
+
+
+
+
+
+## SAS-like Rounding
+
+
+```{r docx-markup_new, eval=TRUE}
+
+export_TLG_as_docx(result,
+             file = "round_sas",
+             orientation = "landscape",
+             round_type = "sas")
+
+```
+
+```{r export-display-docx_new, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
+tt_to_flextable_j(result, tblid = "round_sas", orientation = "landscape",  round_type = "sas")
+```
+
+
 
 
 ## Key Features and Capabilities
@@ -382,7 +488,7 @@ tt_to_flextable_j(result, "features_example")
 :::
 ::: {.column width="70%"}
 
-- [junco](https://johnsonandjohnson.github.io/junco/)
+- [junco vignette](https://johnsonandjohnson.github.io/junco/articles/table_and_listing_customizations.html)
 - [rtables](https://insightsengineering.github.io/rtables/main/index.html)
 - [Advanced rtables](https://insightsengineering.github.io/rtables/main/articles/guided_intermediate_translating_shells.html)
 - [Tickets](http://reddesk.jnj.com/) for J&J-specific development
@@ -410,7 +516,7 @@ tt_to_flextable_j(result, "features_example")
 - Nick Masel
 - Ilse Augustyns
 - Ezequiel Anokian
-- Joe Kovach
+- Joseph Kovach
 - Gabriel Becker
 
 </div>
