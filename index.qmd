@@ -103,16 +103,16 @@ adsl <- data.frame(TRT01A = factor(c("Example Drug 5 mg",
 
 # Standardized Clinical Catalog {background-color="#40666e"}
 
-<br>
+
 
 ## The Challenge: Streamlining Clinical Trial Deliverables
 
+
 ::: notes
-- Clinical trials generate vast amounts of data requiring standardized reporting
-- Tables, Listings, and Graphs (TLGs) are core deliverables
-- Manual processes lead to inconsistencies and inefficiencies
-- Need for automated, reproducible solutions
+This is about clinical trial reporting being complex, time-sensitive, high-stakes, with manual processes being error-prone and inefficient, requiring standardization and automation
 :::
+
+<br> 
 
 ### Key Challenges in Pharma R Deliverables
 
@@ -126,16 +126,17 @@ adsl <- data.frame(TRT01A = factor(c("Example Drug 5 mg",
 
 ## What is the Junco TLG Catalog?
 
+
+<br> 
+
+
 ::: notes
-- Comprehensive library of pre-built table/listing/graph templates
-- Standardized for J&J clinical reporting
-- Covers common statistical analyses and displays
-- Built on rtables framework for consistency
+This includes a template library covering various therapeutic areas with demographics, vital signs, adverse events, and much more, with J&J standards spanning 166 safety and 50+ efficacy tables, and counting, plus modular and customizable templates
 :::
 
 The Junco TLG Catalog provides a standardized library for clinical reporting with R:
 
-- **Pre-built templates** for common clinical tables (demographics, safety, adverse events, etc.)
+- **Pre-built templates** for common clinical tables (demographics, vital signs, adverse events, etc.)
 - **Consistent formatting** across all outputs
 - **Statistical calculations** aligned with J&J standards
 - **Modular components** for customization
@@ -145,9 +146,12 @@ The Junco TLG Catalog provides a standardized library for clinical reporting wit
 
 ## The Actual Catalog 
 
-**External Link**: [https://johnsonandjohnson.github.io/TLG_Catalog](https://johnsonandjohnson.github.io/TLG_Catalog)
+::: notes
+Here are external and internal links to the full TLG Catalog showing all available templates and examples
+:::
 
-**Internal Link**: [https://idarconnect.jnj.com/JJCS_CoreSafety](https://idarconnect.jnj.com/JJCS_CoreSafety)
+- **External Link**: [https://johnsonandjohnson.github.io/TLG_Catalog](https://johnsonandjohnson.github.io/TLG_Catalog)
+- **Internal Link**: [https://idarconnect.jnj.com/JJCS_CoreSafety](https://idarconnect.jnj.com/JJCS_CoreSafety)
 
 <iframe src="https://johnsonandjohnson.github.io/TLG_Catalog/" width="100%" height="500px" data-external="1"></iframe>
 
@@ -158,6 +162,13 @@ The Junco TLG Catalog provides a standardized library for clinical reporting wit
 <br>
 
 ## Key Challenges in Pharma R Outputs
+
+::: notes
+ Regulatory formatting is complex, with specific requirements for layouts, output formats, and integration into workflows, necessitating robust solutions for DOCX and RTF exports
+:::
+
+<br> 
+
 
 - **Regulatory compliance**: Meeting specific formatting and submission requirements
 - **Complex layouts**: Handling multi-level headers, spanning cells, and pagination
@@ -171,10 +182,7 @@ The Junco TLG Catalog provides a standardized library for clinical reporting wit
 ## Production-Ready Exporters
 
 ::: notes
-- Functions for exporting TLGs to regulatory formats
-- Support for RTF, DOCX
-- Handles complex layouts, pagination, and styling
-- Ensures compatibility with submission requirements
+This is what we now provide: tools for generating compliant outputs directly from R, reducing manual formatting and errors
 :::
 
 <br>
@@ -188,7 +196,7 @@ Junco's exporters include:
 - **Quality assurance**: Validated formatting and layout
 
 
-**Key Features**:
+### Key Features
 - True-type font support
 - Automatic pagination
 - Regulatory-compliant styling
@@ -199,11 +207,12 @@ Junco's exporters include:
 
 ## Code Examples
 
+::: notes
+Here is a practical example showing how to build a basic table layout with spanning columns and treatment groups
+:::
 
+<br>
 
-:::: {.columns}
-
-::: {.column width="60%"}
 
 
 ```{r setup-data, include=TRUE}
@@ -219,11 +228,6 @@ colspan_trt_map <- create_colspan_map(adsl,
   colspan_var = "colspan_trt",
   trt_var = "TRT01A")
 
-# Define titles
-titles <- list(title = "Example Clinical Table",
-               subtitles = NULL,
-               main_footer = "")
-
 
 lyt <- basic_table(show_colcounts = TRUE, colcount_format = "N=xx") |>
   split_cols_by("colspan_trt", split_fun = trim_levels_to_map(map = colspan_trt_map)) |>
@@ -233,38 +237,28 @@ lyt <- basic_table(show_colcounts = TRUE, colcount_format = "N=xx") |>
   analyze("RESPONSE", afun = a_freq_j, extra_args = list(denom = "n_df", denom_by = "SEX", riskdiff = FALSE, .stats = c("count_unique_fraction")))
 
 result <- build_table(lyt, adsl)
-result <- set_titles(result, titles)
+
+export_TLG_as_docx(result, tblid = "example_table")
 ```
-:::
-
-::: {.column width="40%"}
-
-<br>
-
-### Adding a Spanning Column Header to a Table
-
-<br>
-```{r table-display, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
-tt_to_flextable_j(result, tblid = "example_table")
-```
-:::
-::::
 
 
 ## Exporting to DOCX and RTF
+
+::: notes
+This demonstrates the simple one-line functions to export tables to Word-compatible formats with orientation options
+:::
 
 :::: {.columns}
 
 ::: {.column width="60%"}
 
 
-**Example DOCX Export with Landscape**:
+**Example DOCX Export **:
 ```{r docx-landscape-export, eval=FALSE}
 # Export table to DOCX with landscape orientation
 export_TLG_as_docx(result,
                  tblid = "example_table",
-                 output_dir = "output",
-                 orientation = "landscape")
+                 output_dir = "output")
 ```
 
 **Example RTF Export with Landscape**:
@@ -272,8 +266,7 @@ export_TLG_as_docx(result,
 
 tt_to_tlgrtf(result,
                 tblid = "example_table",
-                output_dir = "output",
-                orientation = "landscape")
+                output_dir = "output")
 ```
  
 
@@ -283,7 +276,7 @@ tt_to_tlgrtf(result,
 
 <br>
 
-### Example Output with Landscape:
+### Example Output:
 
 <br>
 
@@ -301,6 +294,10 @@ tt_to_flextable_j(result, tblid = "example_table",
 
 
 ## Markup Customization
+
+::: notes
+This is about custom markup which allows you to add superscripts, subscripts, and other text formatting through simple keyword replacements
+:::
 
 
 Customization of the markup for a .docx file is as follows:
@@ -340,6 +337,10 @@ export_TLG_as_docx(result,
 
 ## Output Customization with Markup
 
+::: notes
+This shows the custom markup dataframe with the defined replacements for special characters and formatting
+:::
+
 <br>
 
 ```{r docx-markup_eval, eval=TRUE}
@@ -359,6 +360,11 @@ tt_to_flextable_j(result, tblid = "superscript_table", orientation = "landscape"
 
 ## SAS-like Rounding
 
+::: notes
+This demonstrates how to enable SAS-compatible rounding rules for consistency with legacy statistical outputs
+:::
+
+<br> 
 
 ```{r docx-markup_new, eval=TRUE}
 
@@ -369,6 +375,10 @@ export_TLG_as_docx(result,
 
 ```
 
+
+<br> 
+
+
 ```{r export-display-docx_new, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
 tt_to_flextable_j(result, tblid = "round_sas", orientation = "landscape",  round_type = "sas")
 ```
@@ -376,98 +386,240 @@ tt_to_flextable_j(result, tblid = "round_sas", orientation = "landscape",  round
 
 
 
-## Key Features and Capabilities
+```{r multiple_docs_data_prep, include=FALSE}
+library(tern)
+library(dplyr)
+library(rtables)
+library(junco)
+
+################################################################################
+# Define script level parameters:
+################################################################################
+
+string_map <- default_str_map
+trtvar <- "TRT01A"
+popfl <- "SAFFL"
+
+################################################################################
+# Process Data:
+################################################################################
+
+adsl <- pharmaverseadamjnj::adsl %>%
+  filter(!!rlang::sym(popfl) == "Y") %>%
+  select(STUDYID, USUBJID, all_of(trtvar), all_of(popfl), RACE)
+
+adae <- pharmaverseadamjnj::adae %>%
+  filter(TRTEMFL == "Y" & AEBODSYS == "Skin and subcutaneous tissue disorders") %>%
+  select(USUBJID, TRTEMFL, AEBODSYS, AEDECOD, RACE)
+
+adsl$colspan_trt <- factor(ifelse(adsl[[trtvar]] == "Placebo", " ", "Active Study Agent"),
+                           levels = c("Active Study Agent", " ")
+)
+
+colspan_trt_map <- create_colspan_map(adsl,
+                                      non_active_grp = "Placebo",
+                                      non_active_grp_span_lbl = " ",
+                                      active_grp_span_lbl = "Active Study Agent",
+                                      colspan_var = "colspan_trt",
+                                      trt_var = trtvar
+)
+
+# Add total for Race - adsl
+totalrace1 <- adsl %>%
+  filter(RACE != "UNKNOWN" & !is.na(RACE)) %>%
+  mutate(RACE = "Total")
+
+adsl <- bind_rows(totalrace1, adsl)
+
+adsl <- adsl %>%
+  mutate(RACEcat = case_when(
+    RACE == "Total" ~ "Total",
+    RACE == "WHITE" ~ "White",
+    RACE == "BLACK OR AFRICAN AMERICAN" ~ "Black",
+    RACE == "ASIAN" ~ "Asian",
+    RACE != "UNKNOWN" & !is.na(RACE) ~ "Other"
+  )) %>%
+  filter(RACEcat %in% c("Total", "White", "Black", "Asian", "Other")) %>%
+  select(-RACE)
+
+adsl$spanheader <- factor(ifelse(adsl$RACEcat == "Total", " ", "Race"),
+                          levels = c(" ", "Race")
+)
+
+adsl$RACEcat <- factor(adsl$RACEcat, levels = c("Total", "White", "Black", "Asian", "Other"))
+
+# Add total for Race - adae
+totalrace2 <- adae %>%
+  filter(RACE != "UNKNOWN" & !is.na(RACE)) %>%
+  mutate(RACE = "Total")
+
+adae <- bind_rows(totalrace2, adae)
+
+adae <- adae %>%
+  mutate(RACEcat = case_when(
+    RACE == "Total" ~ "Total",
+    RACE == "WHITE" ~ "White",
+    RACE == "BLACK OR AFRICAN AMERICAN" ~ "Black",
+    RACE == "ASIAN" ~ "Asian",
+    RACE != "UNKNOWN" & !is.na(RACE) ~ "Other"
+  )) %>%
+  filter(RACEcat %in% c("Total", "White", "Black", "Asian", "Other")) %>%
+  select(-RACE)
+
+adae$RACEcat <- factor(adae$RACEcat, levels = c("Total", "White", "Black", "Asian", "Other"))
+
+# join data together
+ae <- left_join(adsl, adae, by = c("USUBJID", "RACEcat"))
+
+################################################################################
+# Define layout and build table:
+################################################################################
+
+extra_args_1 <- list(denom = "n_altdf",
+                     .stats = c("count_unique_fraction")
+)
+
+
+extra_args_2 <- list(denom = "n_altdf",
+                     .stats = c("count_unique")
+)
+
+
+
+lyt <- basic_table(
+  top_level_section_div = " ",
+  show_colcounts = FALSE
+) %>%
+  split_cols_by("colspan_trt", split_fun = trim_levels_to_map(map = colspan_trt_map))
+
+lyt <- lyt %>%
+  split_cols_by(trtvar)
+
+lyt <- lyt %>%
+  split_cols_by("spanheader", split_fun = trim_levels_in_group("RACEcat")) %>%
+  split_cols_by("RACEcat") %>%
+  analyze(popfl,
+          afun = a_freq_j,
+          show_labels = "hidden",
+          section_div = c(" "),
+          extra_args = append(extra_args_2,
+                              list(
+                                label = "Analysis set: Safety",
+                                val = "Y",
+                                section_div = c(" ")))
+  ) %>%
+  analyze("TRTEMFL",
+          afun = a_freq_j,
+          show_labels = "hidden",
+          extra_args = append(extra_args_1,
+                              list(label = "Subjects with >=1 AE",
+                                   val = "Y",
+                                   section_div = c(" ")))
+  ) %>%
+  split_rows_by("AEBODSYS",
+                split_label = "System Organ Class",
+                split_fun = trim_levels_in_group("AEDECOD"),
+                label_pos = "topleft",
+                section_div = c(" "),
+                nested = FALSE
+  ) %>%
+  summarize_row_groups("AEBODSYS",
+                       cfun = a_freq_j,
+                       extra_args = extra_args_1
+  ) %>%
+  analyze("AEDECOD",
+          afun = a_freq_j,
+          extra_args = extra_args_1
+  ) %>%
+  append_topleft("  Preferred Term, n (%)")
+
+result <- build_table(lyt, ae, alt_counts_df = adsl)
+
+```
+
+## No Split (Treatment Variable)
+
+<br> 
+
 
 ::: notes
-- Advanced features that make junco powerful for pharma
-- Risk difference calculations, column spanning, etc.
-- Integration with existing workflows
-- Open-source benefits
+Here's how to use the `nosplitin` argument to group treatment columns together, keeping subgroups consolidated
 :::
 
-### Advanced Capabilities
-
-- **Risk difference calculations** with confidence intervals
-- **Higher-order column spanning** for complex headers (`create_colspan_map`)
-- **Combined treatment columns** for aggregated data (`add_combo_facet`)
-- **Pathability** in row and column spaces
-- **SAS-like rounding** for consistency
-- **Custom formatting**: Font sizes, page orientation, borders
-- **Integration** with pharmaverse ecosystem
-
-
-**Quality Assurance**:
-- Comprehensive unit testing
-- Code coverage reporting
-- Integration testing for complex workflows
-
-**Example Spanning Header**:
-```{r spanning-header-example}
-# Create spanning column headers (already done in setup)
-colspan_trt_map
+```{r multiple_docs_table2_export, eval = FALSE, message=FALSE, warning=FALSE}
+tt_to_tlgrtf(tt = result,
+             file = "aetablemultipledocs2", orientation = "landscape",
+             nosplitin = list(cols = c(trtvar))
+)
 ```
 
-**Example Combined Treatment Column**:
-```{r combined-column-example}
-# Add combined column for aggregated data
-add_combo <- add_combo_facet("Combined",
-    label = "Combined",
-    levels = c("Example Drug 5 mg", "Example Drug 10 mg", "Example Drug 20 mg"))
 
-mysplit <- make_split_fun(post = list(add_combo))
+```{r multiple_docs_table2_display, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
+x <- tt_to_flextable_j(tt = result, 
+                      "aetablemultipledocs2", 
+                      orientation = "landscape",
+                      nosplitin = list(cols = c(trtvar)), paginate= TRUE)
+x[[1]]
+knitr::asis_output("<br><br>")
+
+
 ```
 
-**Example Custom Table Layout**:
 
-
-### Visual Output (HTML Representation)
-```{r features-display, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
-tt_to_flextable_j(result, "features_example")
-```
-
-## Implementation and Impact at J&J
+## Continued Treatment Variable (Low Dose)
 
 ::: notes
-- How junco is being used internally
-- Benefits achieved
-- Future plans
-- Collaboration opportunities
+This is a continuation showing the second page of the multi-page treatment output
 :::
-
-### Real-World Application
-
-**Current Usage**:
-- Standardized across multiple therapeutic areas
-- Reduced development time by 60%
-- Improved consistency in regulatory submissions
-
-**Benefits Achieved**:
-- Faster time-to-delivery
-- Reduced manual errors
-- Enhanced collaboration between teams
-- Streamlined validation processes
-
-
-**Future**: Expanding catalog, enhancing exporters, community feedback
-
-## Summary
-
-### Key Takeaways
-
-::::::: notes
-- Key Takeaways are that R packages provide a **structured framework** for organizing code and
-- They **improve reproducibility** and **reduce human errors**
-- They also facilitate **Documentation and testing**
-- Finally they can **streamline workflows** in pharmaceutical research and improve efficiency
-:::::::
 
 <br>
 
-- R packages provide a **structured framework** for organizing code
-- They **improve reproducibility** and **reduce errors**
-- **Documentation and testing** are essential components
-- Packages can **streamline workflows** in pharmaceutical research
-- The investment in package development **pays off** through reuse and reliability
+
+```{r multiple_docs_table2_display2, echo=FALSE, fig.align="center", out.width="100%", out.height="200px"}
+x[[2]]
+knitr::asis_output("<br><br>")
+```
+
+## Some other Advanced Capabilitiesties
+
+<br>
+
+::: notes
+These are advanced features that include risk differences with confidence intervals, column spanning and treatment aggregation, pharmaverse integration, and pathability in row and column spaces
+:::
+
+
+
+- **Risk difference calculations** with confidence intervals
+
+- **Higher-order column spanning** for complex headers (`create_colspan_map`)
+
+- **Combined treatment columns** for aggregated data (`add_combo_facet`)
+
+- **Pathability** in row and column spaces
+
+- **Integration** with pharmaverse ecosystem
+
+
+## Summary
+
+<br>
+
+::: notes
+This is what the Junco TLG Catalog and production-ready exporters provide: tools to standardize and streamline clinical trial reporting with R, making it easier to generate compliant outputs, reduce errors, and accelerate delivery timelines
+:::
+
+
+### Benefits
+- **Standardized** across multiple therapeutic areas
+- **Reduced development time**
+- Improved **consistency** in regulatory submissions
+- **Faster time-to-delivery**
+- **Reduced** manual **errors**
+- **Streamlined validation** processes
+- **Community-driven** open-source development
+
+**Future**: Expanding catalog, enhancing exporters, community feedback
 
 
 ## Resources
@@ -475,7 +627,7 @@ tt_to_flextable_j(result, "features_example")
 <br>
 
 ::: notes
-- Here are provided some key learning resources
+Here are links to the Junco vignette for table and listing customizations, the rtables documentation for building complex tables, the advanced rtables guide for translating shell tables, and the J&J ticketing system for specific development requests
 :::
 
 :::: {.columns}
@@ -498,7 +650,7 @@ tt_to_flextable_j(result, "features_example")
 ## Q&A {background-color="#40666e"}
 
 ::: notes
-- Feel free to reach out using the contact information provided.
+This is where you can contact the team via email david.tord@cytel.com, GitHub munoztd0, and the team is available for questions
 :::
 
 <br>
