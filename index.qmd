@@ -687,7 +687,7 @@ This is where you can contact the team via email david.tord@cytel.com, GitHub mu
   </li>
   <li style="margin-bottom: 15px;">
     <i class="fa fa-link" style="color: #40666e;"></i>
-    Presentation: [here <i class="fa fa-link" style="color: #40666e;"></i>](https://github.com/munoztd0/R_Package-Dev)
+    Slides: [munoztd0/CRUG_junco ](https://github.com/munoztd0/CRUG_junco)
   </li>
   <li style="margin-bottom: 15px;">
     <i class="fa fa-github" style="color: #40666e;"></i>
